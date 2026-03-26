@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burnout Check-In 🔥</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8F0;
+    --card: #FFFFFF;
+    --accent1: #FF6B6B;
+    --accent2: #FFD93D;
+    --accent3: #6BCB77;
+    --accent4: #4D96FF;
+    --accent5: #C77DFF;
+    --text: #2D2D2D;
+    --subtext: #888;
+    --radius: 20px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Floating background blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.18;
+    pointer-events: none;
+    animation: blobFloat 8s ease-in-out infinite alternate;
+  }
+  .blob1 { width:400px;height:400px;background:#FF6B6B;top:-100px;left:-100px; }
+  .blob2 { width:350px;height:350px;background:#FFD93D;bottom:-80px;right:-80px;animation-delay:2s; }
+  .blob3 { width:250px;height:250px;background:#4D96FF;top:50%;left:60%;animation-delay:4s; }
+
+  @keyframes blobFloat {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(30px,20px) scale(1.08); }
+  }
+
+  /* MAIN CONTAINER */
+  .game-wrap {
+    width: 420px;
+    max-width: 98vw;
+    position: relative;
+    z-index: 10;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2rem;
+    color: var(--accent1);
+    letter-spacing: 1px;
+    text-shadow: 3px 3px 0 #FFD93D;
+  }
+  .header p {
+    font-size: 0.95rem;
+    color: var(--subtext);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    background: #E5E5E5;
+    border-radius: 99px;
+    height: 14px;
+    margin: 14px 0 10px 0;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #FF6B6B, #FFD93D);
+    transition: width 0.5s cubic-bezier(.4,2,.6,1);
+    position: relative;
+  }
+  .progress-bar::after {
+    content:'';
+    position:absolute;right:0;top:50%;
+    transform:translateY(-50%);
+    width:18px;height:18px;
+    background:#fff;border:3px solid #FF6B6B;
+    border-radius:50%;
+    box-shadow:0 2px 6px rgba(0,0,0,0.15);
+  }
+  .q-counter {
+    text-align: right;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--subtext);
+    margin-bottom: 4px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    padding: 28px 28px 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content:'';
+    position:absolute;top:0;left:0;right:0;height:6px;
+    background: linear-gradient(90deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF, #C77DFF);
+    border-radius: 28px 28px 0 0;
+  }
+
+  /* CHARACTER */
+  .character-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .character-svg {
+    width: 130px;
+    height: 130px;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.12));
+    transition: all 0.4s cubic-bezier(.4,2,.6,1);
+    animation: charBob 2.5s ease-in-out infinite;
+  }
+  @keyframes charBob {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  .char-mood {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.25rem;
+    margin-top: 6px;
+    text-align: center;
+    transition: color 0.4s;
+  }
+
+  /* QUESTION */
+  .question-text {
+    font-size: 1.13rem;
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 22px;
+    line-height: 1.4;
+    min-height: 56px;
+  }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+  }
+  .answer-btn {
+    flex: 1;
+    padding: 15px 0;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: transform 0.13s, box-shadow 0.13s, filter 0.13s;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.12);
+    outline: none;
+    position: relative;
+    letter-spacing: 0.5px;
+  }
+  .answer-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.12); }
+  .answer-btn.yes {
+    background: linear-gradient(135deg, #6BCB77, #4DCA7C);
+    color: #fff;
+  }
+  .answer-btn.no {
+    background: linear-gradient(135deg, #FF6B6B, #FF4E4E);
+    color: #fff;
+  }
+  .answer-btn:hover { filter: brightness(1.08); transform: translateY(-2px) scale(1.03); }
+  .answer-btn:disabled { opacity:0.6; pointer-events:none; }
+
+  /* FEEDBACK FLASH */
+  .feedback {
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    margin-top: 14px;
+    min-height: 28px;
+    transition: all 0.3s;
+    border-radius: 99px;
+    padding: 4px 0;
+    letter-spacing: 0.5px;
+  }
+
+  /* SCORE STARS */
+  .stars-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .star {
+    font-size: 1.5rem;
+    transition: transform 0.3s cubic-bezier(.4,2,.6,1);
+    filter: grayscale(1) opacity(0.35);
+  }
+  .star.lit {
+    filter: none;
+    animation: starPop 0.4s cubic-bezier(.4,2,.6,1);
+  }
+  @keyframes starPop {
+    0% { transform: scale(0.5) rotate(-20deg); }
+    60% { transform: scale(1.4) rotate(8deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  /* RESULTS */
+  #results-screen {
+    display:none;
+    text-align:center;
+    padding: 20px 10px;
+  }
+  .result-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+  .result-subtitle {
+    font-size: 1rem;
+    color: var(--subtext);
+    font-weight: 700;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .result-score-badge {
+    display: inline-block;
+    font-family: 'Fredoka One', cursive;
+    font-size: 3.5rem;
+    padding: 14px 32px;
+    border-radius: 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.10);
+    color: #fff;
+  }
+  .retry-btn {
+    background: linear-gradient(135deg, #4D96FF, #6B77FF);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.25rem;
+    padding: 14px 40px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.13);
+    transition: transform 0.13s, box-shadow 0.13s;
+    margin-top: 6px;
+  }
+  .retry-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .retry-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.13); }
+
+  /* XP bar */
+  .xp-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--subtext);
+    text-align: left;
+    margin-bottom: 3px;
+  }
+  .xp-bar-wrap {
+    background: #E5E5E5;
+    border-radius: 99px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .xp-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #C77DFF, #4D96FF);
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+
+  /* BOUNCE ANIM on correct */
+  @keyframes bounceIn {
+    0% { transform: scale(0.7) translateY(30px); opacity:0; }
+    60% { transform: scale(1.08) translateY(-8px); opacity:1; }
+    100% { transform: scale(1) translateY(0); opacity:1; }
+  }
+  .animate-in { animation: bounceIn 0.45s cubic-bezier(.4,2,.6,1) both; }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position:fixed;
+    width:10px;height:10px;
+    border-radius:2px;
+    pointer-events:none;
+    z-index:999;
+    animation: confettiFall 1.2s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity:1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+  }
+
+  /* Shake */
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-7px); }
+    80% { transform: translateX(7px); }
+  }
+  .shake { animation: shake 0.4s ease; }
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="game-wrap">
+  <div class="header">
+    <h1>🔥 Burnout Check</h1>
+    <p>10 quick questions · Be honest!</p>
+  </div>
+
+  <div class="card" id="quiz-card">
+    <!-- Stars / XP -->
+    <div class="stars-row" id="stars-row"></div>
+    <div class="xp-label">✨ XP <span id="xp-val">0</span> / 100</div>
+    <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar"></div></div>
+
+    <!-- Progress -->
+    <div class="q-counter"><span id="q-num">1</span> / 10</div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+
+    <!-- Character -->
+    <div class="character-wrap">
+      <svg class="character-svg" id="char-svg" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="char-mood" id="char-mood">😊 Excellent!</div>
+    </div>
+
+    <!-- Question -->
+    <div class="question-text" id="question-text">Loading...</div>
+
+    <!-- Buttons -->
+    <div class="btn-row">
+      <button class="answer-btn yes" id="btn-yes" onclick="answer(true)">👍 YES</button>
+      <button class="answer-btn no" id="btn-no" onclick="answer(false)">👎 NO</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="card" id="results-screen">
+    <div class="character-wrap">
+      <svg class="character-svg" id="result-char-svg" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="char-mood" id="result-mood"></div>
+    </div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-score-badge" id="result-badge"></div>
+    <div class="result-subtitle" id="result-subtitle"></div>
+    <button class="retry-btn" onclick="restartGame()">🔄 Try Again</button>
+  </div>
+</div>
+
+<script>
+// ─── QUESTIONS ───────────────────────────────────────────────────────────────
+// YES answers = burnout indicators
+const questions = [
+  { text: "Do you feel exhausted even after a full night of sleep?", burnout: true },
+  { text: "Has your motivation to start tasks dropped significantly lately?", burnout: true },
+  { text: "Do you find it hard to concentrate on things you used to enjoy?", burnout: true },
+  { text: "Do you feel detached or disconnected from your work or daily life?", burnout: true },
+  { text: "Have you been snapping at people more than usual?", burnout: true },
+  { text: "Do you feel a sense of dread when thinking about the week ahead?", burnout: true },
+  { text: "Have hobbies or activities stopped feeling fun?", burnout: true },
+  { text: "Do you feel like your efforts don't really matter?", burnout: true },
+  { text: "Are you relying on caffeine or other things just to get through the day?", burnout: true },
+  { text: "Do you frequently wish you could just disappear or press pause on life?", burnout: true },
+];
+
+// ─── MOODS ────────────────────────────────────────────────────────────────────
+// 0 burnout answers = Excellent ... 10 = I'm so sad
+const moods = [
+  { label: "Excellent!", emoji: "😄", color: "#6BCB77", bg: "#6BCB77" },  // 0–2
+  { label: "Wow!",      emoji: "😯", color: "#FFD93D", bg: "#FFD93D" },  // 3–4
+  { label: "Oh no!",    emoji: "😬", color: "#FFB347", bg: "#FFB347" },  // 5–6
+  { label: "What's going on?", emoji: "😟", color: "#FF6B6B", bg: "#FF6B6B" }, // 7–8
+  { label: "I'm so sad 😢", emoji: "😭", color: "#9B59B6", bg: "#C77DFF" }, // 9–10
+];
+
+// ─── CHARACTER DRAWING ────────────────────────────────────────────────────────
+function drawChar(svgEl, moodIdx) {
+  const m = moods[moodIdx];
+
+  // Face colors
+  const faceColors = ["#FFE0A0","#FFD580","#FFD580","#FFBA80","#D9A0FF"];
+  const bodyColors = ["#6BCB77","#FFD93D","#FFB347","#FF6B6B","#C77DFF"];
+  const fc = faceColors[moodIdx];
+  const bc = bodyColors[moodIdx];
+
+  // Eyes & mouth per mood
+  const eyeExpressions = [
+    // 0 Excellent - happy arc eyes
+    `<path d="M45 57 Q50 53 55 57" stroke="#2D2D2D" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <path d="M75 57 Q80 53 85 57" stroke="#2D2D2D" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    // 1 Wow - wide open eyes
+    `<circle cx="50" cy="57" r="7" fill="#fff"/><circle cx="52" cy="57" r="4" fill="#2D2D2D"/><circle cx="53" cy="55" r="1.5" fill="#fff"/>
+     <circle cx="80" cy="57" r="7" fill="#fff"/><circle cx="82" cy="57" r="4" fill="#2D2D2D"/><circle cx="83" cy="55" r="1.5" fill="#fff"/>`,
+    // 2 Oh no - worried eyes
+    `<ellipse cx="50" cy="57" rx="6" ry="7" fill="#fff"/><circle cx="50" cy="58" r="4" fill="#2D2D2D"/>
+     <ellipse cx="80" cy="57" rx="6" ry="7" fill="#fff"/><circle cx="80" cy="58" r="4" fill="#2D2D2D"/>
+     <path d="M42 50 Q50 47 58 50" stroke="#2D2D2D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+     <path d="M72 50 Q80 47 88 50" stroke="#2D2D2D" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+    // 3 What's going on - X eyes
+    `<line x1="44" y1="52" x2="56" y2="63" stroke="#2D2D2D" stroke-width="3.5" stroke-linecap="round"/>
+     <line x1="56" y1="52" x2="44" y2="63" stroke="#2D2D2D" stroke-width="3.5" stroke-linecap="round"/>
+     <line x1="74" y1="52" x2="86" y2="63" stroke="#2D2D2D" stroke-width="3.5" stroke-linecap="round"/>
+     <line x1="86" y1="52" x2="74" y2="63" stroke="#2D2D2D" stroke-width="3.5" stroke-linecap="round"/>`,
+    // 4 So sad - tear drop eyes drooping
+    `<ellipse cx="50" cy="59" rx="7" ry="8" fill="#fff"/><circle cx="50" cy="60" r="4.5" fill="#9B59B6"/>
+     <ellipse cx="80" cy="59" rx="7" ry="8" fill="#fff"/><circle cx="80" cy="60" r="4.5" fill="#9B59B6"/>
+     <ellipse cx="50" cy="68" rx="3" ry="5" fill="#BDE8FF" opacity="0.9"/>
+     <ellipse cx="80" cy="68" rx="3" ry="5" fill="#BDE8FF" opacity="0.9"/>
+     <path d="M42 50 Q50 54 58 50" stroke="#2D2D2D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+     <path d="M72 50 Q80 54 88 50" stroke="#2D2D2D" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  ];
+
+  const mouthExpressions = [
+    // 0 big happy smile
+    `<path d="M48 76 Q65 92 82 76" stroke="#2D2D2D" stroke-width="3.5" fill="#FF6B6B" stroke-linecap="round"/>`,
+    // 1 wide O
+    `<ellipse cx="65" cy="80" rx="12" ry="10" fill="#FF6B6B" stroke="#2D2D2D" stroke-width="2"/>`,
+    // 2 wavy nervous
+    `<path d="M48 80 Q55 76 62 80 Q69 84 76 80 Q80 77 84 80" stroke="#2D2D2D" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    // 3 flat line
+    `<line x1="50" y1="80" x2="80" y2="80" stroke="#2D2D2D" stroke-width="3.5" stroke-linecap="round"/>`,
+    // 4 frown
+    `<path d="M48 83 Q65 70 82 83" stroke="#2D2D2D" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+  ];
+
+  // Body/arms extra per mood
+  const bodyExtras = [
+    // 0 raised arms happy
+    `<path d="M38 105 Q20 85 28 72" stroke="${bc}" stroke-width="14" fill="none" stroke-linecap="round"/>
+     <path d="M92 105 Q110 85 102 72" stroke="${bc}" stroke-width="14" fill="none" stroke-linecap="round"/>`,
+    // 1 one arm up surprised
+    `<path d="M38 105 Q28 90 30 75" stroke="${bc}" stroke-width="14" fill="none" stroke-linecap="round"/>
+     <path d="M92 105 Q108 82 106 68" stroke="${bc}" stroke-width="14" fill="none" stroke-linecap="round"/>`,
+    // 2 arms slightly raised worried
+    `<path d="M38 105 Q22 96 24 85" stroke="${bc}" stroke-width="14" fill="none" stroke-linecap="round"/>
+     <path d="M92 105 Q108 96 106 85" stroke="${bc}" stroke-width="14" fill="none" stroke-linecap="round"/>`,
+    // 3 arms drooping
+    `<path d="M38 105 Q22 110 16 120" stroke="${bc}" stroke-width="14" fill="none" stroke-linecap="round"/>
+     <path d="M92 105 Q108 110 114 120" stroke="${bc}" stroke-width="14" fill="none" stroke-linecap="round"/>`,
+    // 4 curled in / covering face
+    `<path d="M38 105 Q30 100 34 88" stroke="${bc}" stroke-width="14" fill="none" stroke-linecap="round"/>
+     <path d="M92 105 Q100 100 96 88" stroke="${bc}" stroke-width="14" fill="none" stroke-linecap="round"/>`,
+  ];
+
+  svgEl.innerHTML = `
+    <!-- Body -->
+    <ellipse cx="65" cy="112" rx="34" ry="20" fill="${bc}" opacity="0.25"/>
+    <rect x="38" y="100" width="54" height="36" rx="18" fill="${bc}"/>
+    ${bodyExtras[moodIdx]}
+
+    <!-- Head -->
+    <circle cx="65" cy="56" r="38" fill="${fc}" stroke="#2D2D2D" stroke-width="2.5"/>
+    
+    <!-- Ears -->
+    <circle cx="27" cy="56" r="10" fill="${fc}" stroke="#2D2D2D" stroke-width="2"/>
+    <circle cx="103" cy="56" r="10" fill="${fc}" stroke="#2D2D2D" stroke-width="2"/>
+    <circle cx="27" cy="56" r="5" fill="${bc}"/>
+    <circle cx="103" cy="56" r="5" fill="${bc}"/>
+
+    <!-- Eyes -->
+    ${eyeExpressions[moodIdx]}
+
+    <!-- Cheeks -->
+    <ellipse cx="38" cy="70" rx="10" ry="6" fill="${bc}" opacity="0.38"/>
+    <ellipse cx="92" cy="70" rx="10" ry="6" fill="${bc}" opacity="0.38"/>
+
+    <!-- Mouth -->
+    ${mouthExpressions[moodIdx]}
+    
+    <!-- Nose -->
+    <ellipse cx="65" cy="70" rx="5" ry="3.5" fill="${bc}" opacity="0.5"/>
+  `;
+}
+
+// ─── GAME STATE ───────────────────────────────────────────────────────────────
+let currentQ = 0;
+let burnoutCount = 0;
+let xp = 0;
+let answered = false;
+
+const TOTAL = questions.length;
+const STARS_MAX = 5;
+let starsLit = 0;
+
+function getMoodIndex(burnout) {
+  if (burnout <= 2) return 0;
+  if (burnout <= 4) return 1;
+  if (burnout <= 5) return 2;
+  if (burnout <= 7) return 3;
+  return 4;
+}
+
+function updateCharacter() {
+  const mIdx = getMoodIndex(burnoutCount);
+  const m = moods[mIdx];
+  drawChar(document.getElementById('char-svg'), mIdx);
+  const mood = document.getElementById('char-mood');
+  mood.textContent = m.emoji + ' ' + m.label;
+  mood.style.color = m.color;
+}
+
+function initStars() {
+  const row = document.getElementById('stars-row');
+  row.innerHTML = '';
+  for (let i = 0; i < STARS_MAX; i++) {
+    const s = document.createElement('span');
+    s.className = 'star';
+    s.textContent = '⭐';
+    s.id = `star-${i}`;
+    row.appendChild(s);
+  }
+}
+
+function lightStar(i) {
+  const s = document.getElementById(`star-${i}`);
+  if (s && !s.classList.contains('lit')) {
+    s.classList.add('lit');
+  }
+}
+
+function showQuestion() {
+  const q = questions[currentQ];
+  const el = document.getElementById('question-text');
+  el.classList.remove('animate-in');
+  void el.offsetWidth;
+  el.classList.add('animate-in');
+  el.textContent = q.text;
+  document.getElementById('q-num').textContent = currentQ + 1;
+  document.getElementById('progress-bar').style.width = ((currentQ / TOTAL) * 100) + '%';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').style.color = '';
+  document.getElementById('btn-yes').disabled = false;
+  document.getElementById('btn-no').disabled = false;
+  answered = false;
+}
+
+function answer(isYes) {
+  if (answered) return;
+  answered = true;
+
+  document.getElementById('btn-yes').disabled = true;
+  document.getElementById('btn-no').disabled = true;
+
+  const q = questions[currentQ];
+  const fb = document.getElementById('feedback');
+
+  const isBurnout = isYes && q.burnout;
+  if (isBurnout) {
+    burnoutCount++;
+  } else {
+    // Not a burnout answer — award XP
+    xp = Math.min(100, xp + 10);
+    document.getElementById('xp-bar').style.width = xp + '%';
+    document.getElementById('xp-val').textContent = xp;
+    // Light a star every 20xp
+    const starIdx = Math.floor(xp / 20) - 1;
+    if (starIdx >= 0 && starIdx < STARS_MAX) lightStar(starIdx);
+    // Confetti!
+    spawnConfetti(3);
+  }
+
+  // Feedback messages
+  if (isBurnout) {
+    const msgs = ["Oof, noted 😬","That's concerning...","We hear you 💙","Take a breath...","Sending hugs 🤗"];
+    fb.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+    fb.style.color = '#FF6B6B';
+    document.getElementById('quiz-card').classList.add('shake');
+    setTimeout(()=>document.getElementById('quiz-card').classList.remove('shake'), 450);
+  } else {
+    const msgs = ["Great! Keep it up! 🎉","That's the spirit! ✨","Love to hear it! 🌟","You're doing great! 💪","Awesome! 🏆"];
+    fb.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+    fb.style.color = '#6BCB77';
+  }
+
+  updateCharacter();
+
+  setTimeout(() => {
+    currentQ++;
+    if (currentQ >= TOTAL) {
+      showResults();
+    } else {
+      showQuestion();
+    }
+  }, 900);
+}
+
+function showResults() {
+  document.getElementById('quiz-card').style.display = 'none';
+  const rs = document.getElementById('results-screen');
+  rs.style.display = 'block';
+
+  const mIdx = getMoodIndex(burnoutCount);
+  const m = moods[mIdx];
+
+  drawChar(document.getElementById('result-char-svg'), mIdx);
+  document.getElementById('result-mood').textContent = m.emoji + ' ' + m.label;
+  document.getElementById('result-mood').style.color = m.color;
+
+  const badgeBgs = ["#6BCB77","#FFD93D","#FFB347","#FF6B6B","#C77DFF"];
+  const badge = document.getElementById('result-badge');
+  badge.style.background = badgeBgs[mIdx];
+  badge.textContent = `${burnoutCount}/10 🔥`;
+
+  const titles = [
+    "You're Thriving! 🌟",
+    "Doing Okay! 😊",
+    "Watch Out! 😬",
+    "Need a Break? 😟",
+    "Please Rest 💜",
+  ];
+  const subs = [
+    "Very low burnout signals. Keep doing what you're doing — you're in great shape!",
+    "Some minor signs, but overall you seem balanced. Keep an eye on those stress levels!",
+    "Burnout is creeping in. Try to carve out some rest time this week.",
+    "You're showing strong burnout symptoms. Please talk to someone you trust.",
+    "Critical burnout detected. Your wellbeing matters most — please reach out for support. 💙",
+  ];
+  document.getElementById('result-title').textContent = titles[mIdx];
+  document.getElementById('result-title').style.color = m.color;
+  document.getElementById('result-subtitle').textContent = subs[mIdx];
+
+  spawnConfetti(burnoutCount < 5 ? 25 : 0);
+}
+
+function restartGame() {
+  currentQ = 0;
+  burnoutCount = 0;
+  xp = 0;
+  starsLit = 0;
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('quiz-card').style.display = 'block';
+  document.getElementById('xp-bar').style.width = '0%';
+  document.getElementById('xp-val').textContent = '0';
+  initStars();
+  updateCharacter();
+  showQuestion();
+}
+
+// ─── CONFETTI ─────────────────────────────────────────────────────────────────
+function spawnConfetti(count) {
+  const colors = ['#FF6B6B','#FFD93D','#6BCB77','#4D96FF','#C77DFF','#FF9F43'];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.top = '-10px';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.width = (8 + Math.random()*10) + 'px';
+    el.style.height = (8 + Math.random()*10) + 'px';
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.animationDuration = (0.8 + Math.random()*0.8) + 's';
+    el.style.animationDelay = (Math.random()*0.5) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+initStars();
+updateCharacter();
+showQuestion();
+</script>
+</body>
+</html>
